@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#127563">
+  <meta name="description" content="Explore a 40-station teaching network. Compare Dijkstra, BFS and DFS routes with searchable station dropdowns, journey details and line changes.">
+  <title>Metro Route Lab — Explore the route. Understand the choice.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23127563'/%3E%3Cpath d='M11 28V12l9 10 9-10v16' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#explorer">Skip to route planner</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#" aria-label="Metro Route Lab home">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 25V8l9 11 9-11v17" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span>Metro<span class="brand-light"> / Route Lab</span></span>
+      </a>
+      <nav aria-label="Main navigation"><a class="nav-active" href="#explorer">Route explorer</a><a href="#how-it-works">How it works <span aria-hidden="true">↗</span></a></nav>
+      <span class="header-tag"><span class="status-dot"></span> Your project, made interactive</span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow">A LITTLE EXPLORATION. A LOT MORE CLARITY.</p><h1 id="page-title">See the route.<br class="mobile-break"> Understand the choice.</h1><p class="intro-copy">Pick two stations and try a journey. See how distance, stops and metro lines fit together.</p></div>
+      <div class="network-summary" aria-label="Sample network size"><span><strong>40</strong> stations</span><i aria-hidden="true"></i><span><strong>5</strong> lines</span><i aria-hidden="true"></i><span><strong>41</strong> connections</span><div class="mini-lines" aria-hidden="true"><b class="yellow"></b><b class="blue"></b><b class="red"></b><b class="green"></b><b class="violet"></b></div></div>
+    </section>
+
+    <div class="explorer-grid" id="explorer">
+      <aside class="planner-panel" aria-labelledby="planner-title">
+        <div class="panel-heading"><span class="section-number">01</span><div><h2 id="planner-title">Plan a journey</h2><p>Where would you like to go?</p></div></div>
+        <form id="route-form" novalidate>
+          <div class="station-fields">
+            <div class="station-field">
+              <label for="source">Starting station</label>
+              <div class="input-wrap"><span class="input-dot" aria-hidden="true"></span><input id="source" name="source" type="text" value="Kashmere Gate" placeholder="Type a station name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="source-options" autocomplete="off" spellcheck="false" aria-describedby="station-help"><span class="input-chevron" aria-hidden="true">⌄</span></div>
+              <div id="source-dropdown" class="station-dropdown" hidden><div class="dropdown-caption" id="source-caption">Stations</div><ul id="source-options" role="listbox" aria-label="Starting station suggestions"></ul></div>
+            </div>
+            <button class="swap-button" id="swap" type="button" aria-label="Swap starting and destination stations"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 3-3 3 3 3M4 6h13M17 21l3-3-3-3m3 3H7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="station-field">
+              <label for="destination">Destination station</label>
+              <div class="input-wrap"><span class="input-dot destination-dot" aria-hidden="true"></span><input id="destination" name="destination" type="text" value="Mandi House" placeholder="Type a station name" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-options" autocomplete="off" spellcheck="false" aria-describedby="station-help"><span class="input-chevron" aria-hidden="true">⌄</span></div>
+              <div id="destination-dropdown" class="station-dropdown" hidden><div class="dropdown-caption" id="destination-caption">Stations</div><ul id="destination-options" role="listbox" aria-label="Destination station suggestions"></ul></div>
+            </div>
+          </div>
+          <p class="field-help" id="station-help">Search any of the 40 stations, then choose a suggestion.</p>
+
+          <fieldset class="mode-fieldset"><legend>What matters for this journey?</legend><div class="algorithm-choices">
+            <label class="algorithm-choice"><input type="radio" name="algorithm" value="dijkstra" checked><span class="choice-icon" aria-hidden="true">↗</span><span class="choice-text"><strong>Shortest distance</strong><small>Dijkstra · minimum kilometers</small></span><span class="radio-indicator" aria-hidden="true"></span></label>
+            <label class="algorithm-choice"><input type="radio" name="algorithm" value="bfs"><span class="choice-icon" aria-hidden="true">≋</span><span class="choice-text"><strong>Fewest stops</strong><small>BFS · minimum connections</small></span><span class="radio-indicator" aria-hidden="true"></span></label>
+            <label class="algorithm-choice"><input type="radio" name="algorithm" value="dfs"><span class="choice-icon" aria-hidden="true">⑂</span><span class="choice-text"><strong>Explore a path</strong><small>DFS · follow a branch deeply</small></span><span class="radio-indicator" aria-hidden="true"></span></label>
+          </div></fieldset>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <button class="primary-button" type="submit">Find my route <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="example-journeys"><p>Not sure where to start?</p><button type="button" data-example="same">Stay on one line <span aria-hidden="true">↗</span></button><button type="button" data-example="transfer">See a line change <span aria-hidden="true">↗</span></button><button type="button" data-example="compare">Compare different goals <span aria-hidden="true">↗</span></button></div>
+        <div class="sample-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5m0-9h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><p>A teaching network, not a live journey service. Connections are simplified; distance, time and fare are illustrative.</p></div>
+      </aside>
+
+      <div class="results-column">
+        <section class="empty-state" id="empty-state" hidden aria-label="Ready to plan"><div class="empty-map" aria-hidden="true"><span></span><i></i><span></span><i></i><span></span></div><h2>A new journey starts here.</h2><p>Choose your stations and select <strong>Find my route</strong> to see the path and compare the algorithms.</p></section>
+        <section class="result-panel" id="result-panel" aria-labelledby="result-title"><div id="result-content"></div></section>
+        <section class="comparison-panel" id="comparison-panel" aria-labelledby="comparison-title"><div class="comparison-heading"><div><p class="eyebrow">SAME STATIONS. DIFFERENT GOALS.</p><h2 id="comparison-title">How the algorithms compare</h2></div><span class="quiet-label">Select a row to explore</span></div><div class="comparison-scroll"><table class="comparison-table"><thead><tr><th scope="col">Algorithm</th><th scope="col">Distance</th><th scope="col">Stops</th><th scope="col">Est. time</th><th scope="col">Changes</th></tr></thead><tbody id="comparison-body"></tbody></table></div><p class="comparison-footnote">“Stops” counts connections travelled. Estimated time is reported after choosing a path; none of these modes optimizes for time.</p></section>
+      </div>
+    </div>
+
+    <section class="how-section" id="how-it-works" aria-labelledby="how-title"><div class="how-heading"><p class="eyebrow">CONNECT THE DOTS</p><h2 id="how-title">One network. Three ways to explore it.</h2><p>Your choices change the search goal. The stored map stays the same.</p></div><div class="how-grid"><article><span class="how-index">01 / DIJKSTRA</span><h3>Find the shortest total distance.</h3><p>Compare accumulated kilometers, always exploring the cheapest current proposal next. More stops can still mean fewer kilometers.</p></article><article><span class="how-index">02 / BFS</span><h3>Explore one hop at a time.</h3><p>Visit all one-connection possibilities before moving further. The path uses the fewest connections, even if it travels farther.</p></article><article><span class="how-index">03 / DFS</span><h3>Follow a branch, then backtrack.</h3><p>Explore deeply and return to unfinished choices at dead ends. It finds a valid path; its distance and stops may be higher.</p></article></div></section>
+    <footer class="site-footer"><a class="brand footer-brand" href="#">Metro / Route Lab</a><p>40 stations · Yellow, Blue, Red, Green &amp; Violet · Built for understanding</p><a href="#explorer">Try another journey ↑</a></footer>
+  </main>
+  <div id="route-announcement" class="sr-only" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript-note">Enable JavaScript to search stations and calculate routes.</p></noscript>
+</body>
+</html>

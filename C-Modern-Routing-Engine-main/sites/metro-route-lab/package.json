@@ -1,0 +1,10 @@
+{
+  "name": "metro-route-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/routing.test.mjs",
+    "dev": "node tools/preview.mjs"
+  }
+}
